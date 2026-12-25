@@ -1,0 +1,16 @@
+{
+  "domain": "liangxin",
+  "name": "良信互联 (Liangxin)",
+  "codeowners": [
+    "@CHENXINXIN1229"
+  ],
+  "config_flow": true,
+  "documentation": "https://github.com/CHENXINXIN1229/home-assistant-liangxin",
+  "integration_type": "hub",
+  "iot_class": "cloud_polling",
+  "issue_tracker": "https://github.com/CHENXINXIN1229/home-assistant-liangxin/issues",
+  "requirements": [
+    "tuya-mobile==1.2.0"
+  ],
+  "version": "0.3.1"
+}

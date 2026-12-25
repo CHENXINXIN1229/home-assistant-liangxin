@@ -1,0 +1,15 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+.ruff_cache/
+.env
+.env.*
+liangxin_app.json
+liangxin_app.json.*
+secrets.yaml
+.storage/
+*.log
+*.zip
+*.bundle
+device-sample.json

@@ -1,0 +1,47 @@
+{
+  "config": {
+    "step": {
+      "profile": {
+        "title": "准备良信应用配置",
+        "description": "请从[安装说明]({setup_url})下载空模板，填写已获授权的四项应用参数。将文件命名为 `liangxin_app.json`，放到 `configuration.yaml` 所在目录。\n\n保存后点下一步重新检查。请勿将手机号或密码写入文件。"
+      },
+      "user": {
+        "title": "良信互联",
+        "description": "请使用良信互联账号和中国大陆手机号登录。Home Assistant 会在配置目录保存密码，用于会话失效后重新登录。",
+        "data": {
+          "phone": "手机号",
+          "password": "密码"
+        }
+      },
+      "reauth_confirm": {
+        "title": "重新登录良信互联",
+        "description": "输入此账号当前的登录密码。需要验证码时请先在良信互联 App 完成验证。",
+        "data": {
+          "password": "密码"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "手机号或密码不正确",
+      "invalid_phone": "请输入 11 位手机号",
+      "cannot_connect": "无法连接良信服务，请稍后重试",
+      "verification_required": "账号需要验证或已被暂时限制。请先在良信互联 App 中处理，再重试。",
+      "invalid_profile": "找不到有效的应用配置。请检查 configuration.yaml 同一目录下的 liangxin_app.json，填好模板中的四项参数后重试。"
+    },
+    "abort": {
+      "already_configured": "已配置这个账号",
+      "reauth_successful": "账号重新认证成功"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "刷新设置",
+        "description": "可设置 30 至 600 秒。默认每 60 秒刷新一次。",
+        "data": {
+          "update_interval": "刷新间隔"
+        }
+      }
+    }
+  }
+}

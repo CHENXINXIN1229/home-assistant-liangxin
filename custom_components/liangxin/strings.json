@@ -1,0 +1,47 @@
+{
+  "config": {
+    "step": {
+      "profile": {
+        "title": "Set up the Liangxin application profile",
+        "description": "Use the [setup guide]({setup_url}) to fill in the four authorized application parameters. Save `liangxin_app.json` next to `configuration.yaml`.\n\nSelect Next to check the file again. Keep your phone number and password out of this file."
+      },
+      "user": {
+        "title": "Liangxin",
+        "description": "Sign in with your mainland China mobile number and Liangxin password. Home Assistant stores the password in the configuration directory for session renewal.",
+        "data": {
+          "phone": "Mobile number",
+          "password": "Password"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Sign in again",
+        "description": "Enter your current password. Complete any required verification in the Liangxin app first.",
+        "data": {
+          "password": "Password"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "Invalid phone number or password",
+      "invalid_phone": "Enter an 11-digit phone number",
+      "cannot_connect": "Could not reach Liangxin. Try again later.",
+      "verification_required": "Complete verification or resolve the account restriction in the Liangxin app first.",
+      "invalid_profile": "Missing or invalid application profile. Check all four fields in liangxin_app.json next to configuration.yaml and try again."
+    },
+    "abort": {
+      "already_configured": "This account is already configured",
+      "reauth_successful": "Reauthentication successful"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Refresh settings",
+        "description": "Choose 30 to 600 seconds. The default is 60 seconds.",
+        "data": {
+          "update_interval": "Refresh interval"
+        }
+      }
+    }
+  }
+}
