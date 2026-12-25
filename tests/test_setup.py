@@ -25,16 +25,25 @@ def test_profile_before_login(tmp_path, source, expected):
     flow.hass = Mock(async_add_executor_job=asyncio.to_thread)
     flow.hass.config.path.return_value = path
 
-    async def run():
-        initial = (
+    async def start():
+        return (
             await flow.async_step_user()
             if source == "user"
             else await flow.async_step_reauth({})
         )
+
+    async def run():
+        ready = await start()
+        assert ready["step_id"] == expected
+        assert set(map(str, ready["data_schema"].schema)) == (
+            {"phone", "password"} if source == "user" else {"password"}
+        )
+        assert not path.exists()
+        path.write_text('{"invalid": "private-value"}', "utf8")
+        initial = await start()
         assert initial["step_id"] == "profile"
         assert not initial["data_schema"].schema and not initial["errors"]
         assert initial["description_placeholders"]["setup_url"].startswith("https://")
-        path.write_text('{"invalid": "private-value"}', "utf8")
         retry = await flow.async_step_profile({})
         assert retry["errors"] == {"base": "invalid_profile"}
         assert "private-value" not in str(retry)
@@ -49,6 +58,8 @@ def test_profile_before_login(tmp_path, source, expected):
         assert ready["step_id"] == expected
         assert "password" in ready["data_schema"].schema
         assert ("phone" in ready["data_schema"].schema) == (source == "user")
+        path.unlink()
+        assert (await flow.async_step_profile({}))["step_id"] == expected
 
     with (
         patch.object(flow, "_get_reauth_entry", return_value=Mock()),

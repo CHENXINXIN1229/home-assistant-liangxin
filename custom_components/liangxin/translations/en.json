@@ -2,12 +2,12 @@
   "config": {
     "step": {
       "profile": {
-        "title": "Set up the Liangxin application profile",
-        "description": "Use the [setup guide]({setup_url}) to fill in the four authorized application parameters. Save `liangxin_app.json` next to `configuration.yaml`.\n\nSelect Next to check the file again. Keep your phone number and password out of this file."
+        "title": "Check your existing profile override",
+        "description": "The integration includes a default application profile. Move `liangxin_app.json` out of the Home Assistant configuration directory or fix the file, then select Next to retry.\n\n[Upgrade instructions]({setup_url})"
       },
       "user": {
         "title": "Liangxin",
-        "description": "Sign in with your mainland China mobile number and Liangxin password. Home Assistant stores the password in the configuration directory for session renewal.",
+        "description": "Enter the mainland China mobile number and password you use in the Liangxin app. Home Assistant stores the password in the configuration directory for session renewal.",
         "data": {
           "phone": "Mobile number",
           "password": "Password"
@@ -26,7 +26,7 @@
       "invalid_phone": "Enter an 11-digit phone number",
       "cannot_connect": "Could not reach Liangxin. Try again later.",
       "verification_required": "Complete verification or resolve the account restriction in the Liangxin app first.",
-      "invalid_profile": "Missing or invalid application profile. Check all four fields in liangxin_app.json next to configuration.yaml and try again."
+      "invalid_profile": "Invalid local override. Fix or move liangxin_app.json and try again."
     },
     "abort": {
       "already_configured": "This account is already configured",

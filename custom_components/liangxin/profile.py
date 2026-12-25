@@ -1,4 +1,4 @@
-"""Read the application identity from a local file outside the integration."""
+"""Use the bundled application identity, with an optional legacy override."""
 
 import json
 import re
@@ -6,6 +6,7 @@ from pathlib import Path
 
 from tuya_mobile import TuyaMobileAppProfile
 
+from .application import APPLICATION
 from .const import PROFILE_FILE
 
 _FIELDS = {
@@ -20,14 +21,33 @@ class ProfileError(ValueError):
     """Safe to display. Never include a value or the underlying JSON error."""
 
 
-def load_profile(path: str | Path) -> TuyaMobileAppProfile:
-    """Only accept the four identity fields for the supported Android build."""
+def _read_override(path: str | Path):
     try:
-        data = json.loads(Path(path).read_text(encoding="utf-8-sig"))
+        return json.loads(Path(path).read_text(encoding="utf-8-sig"))
+    except FileNotFoundError:
+        raise
     except (OSError, ValueError, RecursionError):
         raise ProfileError(
-            f"请检查 {PROFILE_FILE} 是否存在、可读且为有效 JSON"
+            f"请修复本地 {PROFILE_FILE}，或将其移出配置目录以使用内置配置"
         ) from None
+
+
+def load_profile(
+    path: str | Path | None = None, *, optional: bool = False
+) -> TuyaMobileAppProfile:
+    """An explicit CLI path is required to exist. HA's legacy override is optional."""
+    data = APPLICATION
+    if path is not None:
+        try:
+            override = _read_override(path)
+        except FileNotFoundError:
+            if not optional:
+                raise ProfileError("找不到指定的应用配置文件") from None
+        else:
+            # Some users copied the unfilled template from 0.3.x during setup.
+            # Preserve a complete override and flag partially filled ones.
+            if not optional or override != dict.fromkeys(_FIELDS, ""):
+                data = override
     if (
         not isinstance(data, dict)
         or data.keys() != _FIELDS.keys()
@@ -36,7 +56,9 @@ def load_profile(path: str | Path) -> TuyaMobileAppProfile:
             for key, pattern in _FIELDS.items()
         )
     ):
-        raise ProfileError(f"请按模板检查 {PROFILE_FILE} 的四项应用参数")
+        raise ProfileError(
+            f"请检查 {PROFILE_FILE} 的四项参数，或移走该文件以使用内置配置"
+        )
     return TuyaMobileAppProfile(
         name="Liangxin",
         package="com.nader.smarthome",

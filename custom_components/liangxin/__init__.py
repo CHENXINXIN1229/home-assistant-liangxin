@@ -1,5 +1,7 @@
 """The Liangxin Home Assistant integration."""
 
+from functools import partial
+
 from homeassistant.const import Platform
 from homeassistant.exceptions import ConfigEntryNotReady
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
@@ -13,9 +15,9 @@ PLATFORMS = [Platform.CLIMATE, Platform.SWITCH, Platform.SENSOR, Platform.BINARY
 
 
 async def async_load_profile(hass):
-    """Read the local profile off the event loop, including after a user retry."""
+    """Load the bundled profile or an existing override off the event loop."""
     return await hass.async_add_executor_job(
-        load_profile, hass.config.path(PROFILE_FILE)
+        partial(load_profile, hass.config.path(PROFILE_FILE), optional=True)
     )
 
 

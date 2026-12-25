@@ -38,7 +38,7 @@ async def summarize(client):
 async def main():
     parser = argparse.ArgumentParser(description="良信互联只读登录检查")
     parser.add_argument(
-        "--profile", default="liangxin_app.json", help="本地应用配置文件路径"
+        "--profile", help="可选的自定义应用配置文件路径。默认使用内置配置"
     )
     args = parser.parse_args()
     if not sys.stdin.isatty():
@@ -55,7 +55,11 @@ async def main():
     from liangxin.profile import ProfileError, load_profile
 
     try:
-        profile = await asyncio.to_thread(load_profile, args.profile)
+        profile = await asyncio.to_thread(
+            load_profile,
+            args.profile or "liangxin_app.json",
+            optional=args.profile is None,
+        )
         with warnings.catch_warnings():
             warnings.simplefilter("error", getpass.GetPassWarning)
             phone = (
