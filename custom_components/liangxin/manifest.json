@@ -1,6 +1,10 @@
 {
   "domain": "liangxin",
   "name": "良信互联 (Liangxin)",
+  "categories": [
+    "climate",
+    "plugs_switches"
+  ],
   "codeowners": [
     "@CHENXINXIN1229"
   ],
