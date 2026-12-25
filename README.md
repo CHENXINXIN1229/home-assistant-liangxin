@@ -2,11 +2,41 @@
 
 通过良信互联（Nader）账号在 Home Assistant 里分别控制空调和地暖，操作多路开关，查看温度、阀门和设备在线状态。支持中国大陆手机号，实际可用功能由设备型号和云端返回的数据决定。
 
-[在 HACS 中打开](https://my.home-assistant.io/redirect/hacs_repository/?owner=CHENXINXIN1229&repository=home-assistant-liangxin&category=integration) · [下载正式版](https://github.com/CHENXINXIN1229/home-assistant-liangxin/releases/latest) · [English setup](#english-setup)
+[用 AI 安装](#用-ai-安装) · [在 HACS 中打开](https://my.home-assistant.io/redirect/hacs_repository/?owner=CHENXINXIN1229&repository=home-assistant-liangxin&category=integration) · [下载正式版](https://github.com/CHENXINXIN1229/home-assistant-liangxin/releases/latest) · [English setup](#english-setup)
 
 这是社区维护的非官方集成，依赖涂鸦云和良信互联非公开接口。断网时无法控制设备，App 或云端变更可能影响使用。
 
 **从 v0.4.0 起，安装后直接输入良信互联 App 的手机号和密码即可。** 无需申请开发者账号、填写应用参数或创建 JSON 文件。如果账号触发安全验证，请按提示先在官方 App 中处理。
+
+## 用 AI 安装
+
+如果你的 AI 助手已获授权访问 Home Assistant，它可以帮你安装并检查设备。普通聊天助手可以逐步带你操作。**请在自己的 Home Assistant 页面输入登录信息，别把密码发给 AI。**
+
+[用 ChatGPT 打开下面的话术](https://chatgpt.com/?q=%E8%AF%B7%E5%9C%A8%E6%88%91%E6%8E%88%E6%9D%83%E7%9A%84%20Home%20Assistant%20%E4%B8%8A%E5%AE%89%E8%A3%85%E6%88%96%E6%9B%B4%E6%96%B0%E3%80%8C%E8%89%AF%E4%BF%A1%E4%BA%92%E8%81%94%E3%80%8D%E5%B9%B6%E9%AA%8C%E6%94%B6%E3%80%82%0A%E9%A1%B9%E7%9B%AE%20https%3A%2F%2Fgithub.com%2FCHENXINXIN1229%2Fhome-assistant-liangxin%0A%0A%E5%85%88%E7%A1%AE%E8%AE%A4%E7%9B%AE%E6%A0%87%E5%AE%9E%E4%BE%8B%E3%80%81%E6%93%8D%E4%BD%9C%E6%9D%83%E9%99%90%E5%92%8C%E7%8E%B0%E6%9C%89%E7%89%88%E6%9C%AC%E3%80%82%E8%83%BD%E6%89%A7%E8%A1%8C%E7%9A%84%E6%AD%A5%E9%AA%A4%E8%AF%B7%E7%9B%B4%E6%8E%A5%E5%81%9A%EF%BC%8C%0A%E7%BC%BA%E5%B0%91%E6%9D%83%E9%99%90%E6%97%B6%E8%AF%B7%E4%B8%80%E6%AD%A5%E6%AD%A5%E6%8C%87%E5%AF%BC%E6%88%91%E3%80%82%E4%B8%8D%E8%A6%81%E5%9C%A8%E8%81%8A%E5%A4%A9%E4%B8%AD%E7%B4%A2%E5%8F%96%E5%AF%86%E7%A0%81%E3%80%81%E4%BB%A4%E7%89%8C%E6%88%96%E9%AA%8C%E8%AF%81%E7%A0%81%E3%80%82%0A%0A1.%20%E5%8F%98%E6%9B%B4%E5%89%8D%E5%A4%87%E4%BB%BD%EF%BC%8C%E4%BF%9D%E7%95%99%E5%B7%B2%E6%9C%89%E8%B4%A6%E5%8F%B7%E3%80%81%E8%87%AA%E5%8A%A8%E5%8C%96%E5%92%8C%E5%85%B6%E4%BB%96%E9%9B%86%E6%88%90%E3%80%82%0A%20%20%20%E5%B7%B2%E6%98%AF%E6%9C%80%E6%96%B0%E7%89%88%E5%B0%B1%E8%B7%B3%E8%BF%87%E5%AE%89%E8%A3%85%E3%80%82%E5%8D%87%E7%BA%A7%E6%B2%BF%E7%94%A8%E5%8E%9F%E5%AE%89%E8%A3%85%E6%96%B9%E5%BC%8F%E3%80%82%0A2.%20%E9%A6%96%E8%A3%85%E4%BC%98%E5%85%88%E7%94%A8%20HACS%E3%80%82%E6%90%9C%E4%B8%8D%E5%88%B0%E5%B0%B1%E5%B0%86%E4%B8%8A%E9%9D%A2%E7%9A%84%E4%BB%93%E5%BA%93%E6%B7%BB%E5%8A%A0%E4%B8%BA%E3%80%8C%E9%9B%86%E6%88%90%E3%80%8D%EF%BC%8C%0A%20%20%20%E6%A0%B8%E5%AF%B9%E6%9D%A5%E6%BA%90%E5%90%8E%E4%B8%8B%E8%BD%BD%E6%9C%80%E6%96%B0%E6%AD%A3%E5%BC%8F%E7%89%88%E3%80%82%0A%20%20%20%E6%B2%A1%E6%9C%89%20HACS%20%E6%97%B6%EF%BC%8C%E4%BB%8E%E8%AF%A5%E4%BB%93%E5%BA%93%E6%9C%80%E6%96%B0%E6%AD%A3%E5%BC%8F%E7%89%88%E4%B8%8B%E8%BD%BD%20liangxin-manual.zip%EF%BC%8C%0A%20%20%20%E4%BB%85%E5%B0%86%E5%8C%85%E5%86%85%20custom_components%2Fliangxin%20%E6%94%BE%E5%88%B0%E9%85%8D%E7%BD%AE%E7%9B%AE%E5%BD%95%E4%B8%8B%E7%9A%84%E5%90%8C%E5%90%8D%E8%B7%AF%E5%BE%84%E3%80%82%0A%20%20%20%E9%85%8D%E7%BD%AE%E7%9B%AE%E5%BD%95%E5%B0%B1%E6%98%AF%20configuration.yaml%20%E6%89%80%E5%9C%A8%E7%9B%AE%E5%BD%95%E3%80%82%0A3.%20%E5%A6%82%E9%9C%80%E9%87%8D%E5%90%AF%EF%BC%8C%E5%85%88%E5%BE%81%E5%BE%97%E6%88%91%E5%90%8C%E6%84%8F%EF%BC%8C%E5%8F%AA%E9%87%8D%E5%90%AF%20Home%20Assistant%20%E5%B9%B6%E7%AD%89%E5%BE%85%E6%81%A2%E5%A4%8D%E3%80%82%0A%20%20%20%E5%9C%A8%E3%80%8C%E8%AE%BE%E7%BD%AE%20%E2%86%92%20%E8%AE%BE%E5%A4%87%E4%B8%8E%E6%9C%8D%E5%8A%A1%E3%80%8D%E6%9F%A5%E6%89%BE%E8%89%AF%E4%BF%A1%E4%BA%92%E8%81%94%EF%BC%8C%E6%9C%AA%E9%85%8D%E7%BD%AE%E6%89%8D%E7%82%B9%E3%80%8C%E6%B7%BB%E5%8A%A0%E9%9B%86%E6%88%90%E3%80%8D%E3%80%82%0A%20%20%20%E8%AE%A9%E6%88%91%E5%9C%A8%E6%9C%AC%E6%9C%BA%E8%BE%93%E5%85%A5%E6%89%8B%E6%9C%BA%E5%8F%B7%E5%92%8C%E5%AF%86%E7%A0%81%E5%B9%B6%E5%AE%8C%E6%88%90%E9%AA%8C%E8%AF%81%EF%BC%8C%E6%97%A0%E9%9C%80%E5%88%9B%E5%BB%BA%20JSON%20%E6%96%87%E4%BB%B6%E3%80%82%0A4.%20%E7%99%BB%E5%BD%95%E5%90%8E%E7%BB%A7%E7%BB%AD%EF%BC%8C%E5%8F%AA%E8%AF%BB%E6%A0%B8%E5%AF%B9%E7%89%88%E6%9C%AC%E3%80%81%E5%8A%A0%E8%BD%BD%E7%8A%B6%E6%80%81%E3%80%81%E8%AE%BE%E5%A4%87%E5%92%8C%E5%AE%9E%E4%BD%93%E6%95%B0%E9%87%8F%E5%8F%8A%E5%88%B7%E6%96%B0%E6%83%85%E5%86%B5%E3%80%82%0A%20%20%20%E4%B8%8D%E8%A6%81%E5%BC%80%E5%85%B3%E8%AE%BE%E5%A4%87%E6%88%96%E8%B0%83%E6%B8%A9%E3%80%82%E6%8A%A5%E5%91%8A%E5%AE%9E%E6%B5%8B%E7%BB%93%E6%9E%9C%E5%92%8C%E6%9C%AA%E5%AE%8C%E6%88%90%E9%A1%B9%EF%BC%8C%E5%A4%B1%E8%B4%A5%E6%97%B6%E7%BB%99%E5%87%BA%0A%20%20%20%E8%84%B1%E6%95%8F%E9%94%99%E8%AF%AF%E5%92%8C%E6%81%A2%E5%A4%8D%E6%AD%A5%E9%AA%A4%E3%80%82%E4%BB%85%E4%B8%8B%E8%BD%BD%E6%88%90%E5%8A%9F%E4%B8%8D%E7%AE%97%E9%83%A8%E7%BD%B2%E5%AE%8C%E6%88%90%E3%80%82) · [查看纯文本](https://raw.githubusercontent.com/CHENXINXIN1229/home-assistant-liangxin/main/AI-DEPLOY.txt)
+
+使用其他助手时，点代码框右上角的复制按钮，将整段发给它。若 ChatGPT 没有自动带入文字，也可以这样操作。
+
+```text
+请在我授权的 Home Assistant 上安装或更新「良信互联」并验收。
+项目 https://github.com/CHENXINXIN1229/home-assistant-liangxin
+
+先确认目标实例、操作权限和现有版本。能执行的步骤请直接做，
+缺少权限时请一步步指导我。不要在聊天中索取密码、令牌或验证码。
+
+1. 变更前备份，保留已有账号、自动化和其他集成。
+   已是最新版就跳过安装。升级沿用原安装方式。
+2. 首装优先用 HACS。搜不到就将上面的仓库添加为「集成」，
+   核对来源后下载最新正式版。
+   没有 HACS 时，从该仓库最新正式版下载 liangxin-manual.zip，
+   仅将包内 custom_components/liangxin 放到配置目录下的同名路径。
+   配置目录就是 configuration.yaml 所在目录。
+3. 如需重启，先征得我同意，只重启 Home Assistant 并等待恢复。
+   在「设置 → 设备与服务」查找良信互联，未配置才点「添加集成」。
+   让我在本机输入手机号和密码并完成验证，无需创建 JSON 文件。
+4. 登录后继续，只读核对版本、加载状态、设备和实体数量及刷新情况。
+   不要开关设备或调温。报告实测结果和未完成项，失败时给出
+   脱敏错误和恢复步骤。仅下载成功不算部署完成。
+```
 
 ## 通过 HACS 安装
 
@@ -82,7 +112,7 @@ ruff format --check custom_components tests tools
 
 ## English setup
 
-This unofficial cloud integration supports Liangxin (Nader) air conditioning, floor heating, switches and sensors in mainland China. Version 0.4.0 includes the application profile. You only need your Liangxin phone number and password for normal setup.
+This unofficial cloud integration supports Liangxin (Nader) air conditioning, floor heating, switches and sensors in mainland China. The application profile has been included since version 0.4.0. You only need your Liangxin phone number and password for normal setup.
 
 1. [Open the integration in HACS](https://my.home-assistant.io/redirect/hacs_repository/?owner=CHENXINXIN1229&repository=home-assistant-liangxin&category=integration), download it and restart Home Assistant.
 2. Go to Settings → Devices & services → Add integration. Search for Liangxin and sign in with your mainland Chinese mobile number and Liangxin password. If prompted, complete verification in the official app first.
