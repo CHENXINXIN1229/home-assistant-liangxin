@@ -2,11 +2,30 @@
 
 from homeassistant.core import callback
 from homeassistant.exceptions import HomeAssistantError
+from homeassistant.helpers import area_registry as ar
+from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from .const import DOMAIN
+from .controls import is_three_way_panel, panel_part
 from .coordinator import LiangxinCoordinator
+
+PANEL_LABELS = {
+    "aircond_sleep": "睡眠模式",
+    "heater_frost": "防冻",
+    "heating_frost": "防冻",
+    "heater_valve_state": "阀门状态",
+    "heating_valve_state": "阀门状态",
+    "ventila_switch": "开关",
+    "ventila_fan_speed": "风速反馈",
+    "ventila_fault": "故障码",
+    "aircond_fault": "故障码",
+    "heater_fault": "故障码",
+    "heating_fault": "故障码",
+    "temp_correction": "温度校准",
+    "pannel_type": "面板类型",
+}
 
 
 @callback
@@ -38,6 +57,7 @@ def register(entry, add, build):
 
 class LiangxinEntity(CoordinatorEntity[LiangxinCoordinator]):
     _attr_has_entity_name = True
+    _part_code = ""
 
     def __init__(self, coordinator, dev_id):
         super().__init__(coordinator)
@@ -59,9 +79,26 @@ class LiangxinEntity(CoordinatorEntity[LiangxinCoordinator]):
     @property
     def device_info(self):
         d = self.device
+        identifier, name = (
+            panel_part(d, self._part_code) if d else (self._dev_id, self._dev_id)
+        )
+        # Suggest the existing panel's room only at creation. HA preserves any
+        # area the user later assigns to the independent devices.
+        area = None
+        if identifier != self._dev_id and self.hass is not None:
+            registry = dr.async_get(self.hass)
+            if hasattr(registry, "async_get_device_by_identifier"):
+                panel = registry.async_get_device_by_identifier(
+                    (DOMAIN, self._dev_id), self.coordinator.config_entry.entry_id
+                )
+            else:
+                panel = registry.async_get_device(identifiers={(DOMAIN, self._dev_id)})
+            if panel and panel.area_id:
+                area = ar.async_get(self.hass).async_get_area(panel.area_id)
         return DeviceInfo(
-            identifiers={(DOMAIN, self._dev_id)},
-            name=d.name if d else self._dev_id,
+            identifiers={(DOMAIN, identifier)},
+            name=name,
+            suggested_area=area.name if area else None,
             manufacturer="良信 (Nader)",
             model=(d.product_id or None) if d else None,
         )
@@ -82,6 +119,7 @@ class DpEntity(LiangxinEntity):
     def __init__(self, coordinator, dev_id, schema):
         super().__init__(coordinator, dev_id)
         self._code = schema.code
+        self._part_code = schema.code
         self._dp_id = schema.dp_id
         self._dtype = schema.type
         self._fallback_name = schema.name or schema.code
@@ -91,6 +129,8 @@ class DpEntity(LiangxinEntity):
     def name(self):
         device = self.device
         name = device.dp_names.get(self._dp_id) if device else None
+        if not name and device and is_three_way_panel(device):
+            name = PANEL_LABELS.get(self._code)
         if not name:
             name = (
                 self.definition.name

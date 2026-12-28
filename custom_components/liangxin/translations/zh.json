@@ -43,5 +43,28 @@
         }
       }
     }
+  },
+  "entity": {
+    "fan": {
+      "ventilation": {
+        "name": "新风"
+      }
+    },
+    "select": {
+      "ventilation_speed": {
+        "name": "新风风速",
+        "state": {
+          "low": "低风速",
+          "high": "高风速"
+        }
+      },
+      "speed": {
+        "name": "风速",
+        "state": {
+          "low": "低风速",
+          "high": "高风速"
+        }
+      }
+    }
   }
 }

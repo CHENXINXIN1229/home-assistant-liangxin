@@ -9,6 +9,7 @@ from homeassistant.const import ATTR_TEMPERATURE, UnitOfTemperature
 from homeassistant.exceptions import HomeAssistantError
 
 from .api import as_bool, scale_value, unscale_value
+from .controls import is_three_way_panel
 from .entity import LiangxinEntity, register
 
 MODES = {
@@ -91,7 +92,8 @@ class LiangxinClimate(LiangxinEntity, ClimateEntity):
         self.c = circuit
         suffix = "_" + circuit.key if circuit.key else ""
         self._attr_unique_id = f"{dev_id}_climate{suffix}"
-        self._attr_name = circuit.name
+        self._part_code = circuit.key
+        self._attr_name = None if is_three_way_panel(self.device) else circuit.name
 
     def _dp(self, code):
         return self.device.schema.get(code) if self.device and code else None

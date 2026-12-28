@@ -3,7 +3,8 @@
   "name": "良信互联 (Liangxin)",
   "categories": [
     "climate",
-    "plugs_switches"
+    "plugs_switches",
+    "blinds_curtains"
   ],
   "codeowners": [
     "@CHENXINXIN1229"
@@ -16,5 +17,5 @@
   "requirements": [
     "tuya-mobile==1.2.0"
   ],
-  "version": "0.4.1"
+  "version": "0.5.0"
 }

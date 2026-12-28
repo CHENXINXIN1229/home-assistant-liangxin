@@ -43,5 +43,28 @@
         }
       }
     }
+  },
+  "entity": {
+    "fan": {
+      "ventilation": {
+        "name": "Fresh air"
+      }
+    },
+    "select": {
+      "ventilation_speed": {
+        "name": "Fresh air speed",
+        "state": {
+          "low": "Low",
+          "high": "High"
+        }
+      },
+      "speed": {
+        "name": "Speed",
+        "state": {
+          "low": "Low",
+          "high": "High"
+        }
+      }
+    }
   }
 }

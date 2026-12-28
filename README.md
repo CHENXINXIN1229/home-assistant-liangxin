@@ -1,6 +1,6 @@
 # 良信互联 (Liangxin) for Home Assistant
 
-通过良信互联（Nader）账号在 Home Assistant 里分别控制空调和地暖，操作多路开关，查看温度、阀门和设备在线状态。支持中国大陆手机号，实际可用功能由设备型号和云端返回的数据决定。
+通过良信互联（Nader）账号在 Home Assistant 里开关窗帘、切换新风高低档、分别控制空调和地暖、操作多路开关，查看温度、阀门和设备在线状态。支持中国大陆手机号，实际可用功能由设备型号和云端返回的数据决定。
 
 [用 AI 安装](#用-ai-安装) · [在 HACS 中打开](https://my.home-assistant.io/redirect/hacs_repository/?owner=CHENXINXIN1229&repository=home-assistant-liangxin&category=integration) · [下载正式版](https://github.com/CHENXINXIN1229/home-assistant-liangxin/releases/latest) · [English setup](#english-setup)
 
@@ -68,8 +68,33 @@
 - 优先使用 App 的通道名。离线时在线传感器显示断开，控制实体不可用，命令不会排队。复电后，收到对应通道的有效状态才恢复控制。在线标记、空值或其他通道的读数都不能单独恢复该通道。
 - 合并同一家庭的自有和共享设备，按设备编号去重。未知产品暂时只显示连接状态，后续轮询重新查询功能定义。云端连接或账号认证失败时会明确报错。
 - 只读布尔值作为二进制传感器。只提供明确支持的开关，不暴露设备复位、滤芯复位、电机方向和含义不明的面板总开关。未识别产品只显示可确认的状态。
-- 窗帘控制码和百分比为云端上报值，不能证明物理位置。本版不提供窗帘开合控制、场景触发和新风风速设置。部分配置值默认禁用，可在实体管理中启用。
-- 云端拒绝或写入没有得到确认时会提示错误。回读结果中出现其他设备的编号时，不用该结果确认指令。设备返回较慢时先重读再刷新。请先检查设备状态，避免连续重复操作。
+- 云端拒绝或写入没有得到确认时会提示错误。常规设置会回读设备状态。设备返回较慢时先重读再刷新。请先检查设备状态，避免重复操作。部分配置值默认禁用，可在实体管理中启用。暂不提供场景触发。
+
+### 三合一面板（v0.5.0 起）
+
+空调、地暖和新风会分别出现在设备列表里。例如，客厅三合一面板会分为「客厅空调」「客厅地暖」「客厅新风」。名字取自 App，Home Assistant 中自定义过的设备名仍优先显示。单功能和双功能面板沿用原分组。
+
+| 设备 | 可用功能（按型号显示） |
+| --- | --- |
+| 空调 | 开关、模式、温度、空调风速、睡眠和空调故障。保留原面板的在线状态等公共信息。 |
+| 地暖 | 开关、温度、防冻、阀门状态和地暖故障。 |
+| 新风 | 开关、低风速、高风速和新风故障。 |
+
+升级保留实体的唯一标识。**用原面板作为目标的设备级自动化请重新核对。** 原设备编号保留给空调，操作地暖或新风时请改选对应设备。新设备首次创建时会尝试沿用面板所在区域。
+
+### 窗帘与新风（v0.5.0 起）
+
+升级并完整重启后，在「设置 → 设备与服务 → 良信互联 → 设备」打开对应设备。原有开关和只读传感器会保留。若仪表盘仍只显示读数，请把下列新实体添加到卡片。
+
+| 想做什么 | 在 Home Assistant 里操作 |
+| --- | --- |
+| 打开、停止、关闭窗帘 | 选择窗帘实体（`cover`）。双路面板每路一个，优先显示 App 里的通道名。单独上报的电机也有自己的实体。 |
+| 仅切换新风档位 | 在新风设备的「风速」或「新风风速」下拉框（`select`）选择「低风速」或「高风速」。只发送风速设置，不发送开机指令。 |
+| 开关新风或开机并调速 | 使用「新风」风扇实体（`fan`）。两档分别显示为 50% 和 100%。设为 0% 会关机，关机时选择非零风速会同时开机。新风调速不改变空调风速。 |
+
+窗帘的「控制指令」和百分比读数可能只记录最后一次操作或目标值。没有可靠位置反馈时，窗帘状态会显示「未知」，仍可用开、停、关三个按钮。云端确认收到命令不能证明电机已到位。若面板和电机实际联动同一幅窗帘，自动化中选用其中一个即可。
+
+自动化可调用 `cover.open_cover`、`cover.stop_cover`、`cover.close_cover`。新风下拉框的 `select.select_option` 使用 `low` 或 `high`。请选中新风实体，避免误选空调。
 
 ## 重新认证与隐私
 
@@ -112,10 +137,14 @@ ruff format --check custom_components tests tools
 
 ## English setup
 
-This unofficial cloud integration supports Liangxin (Nader) air conditioning, floor heating, switches and sensors in mainland China. The application profile has been included since version 0.4.0. You only need your Liangxin phone number and password for normal setup.
+This unofficial cloud integration supports Liangxin (Nader) air conditioning, floor heating, curtain controls, two-speed ventilation, switches and sensors in mainland China. The application profile has been included since version 0.4.0. You only need your Liangxin phone number and password for normal setup.
 
 1. [Open the integration in HACS](https://my.home-assistant.io/redirect/hacs_repository/?owner=CHENXINXIN1229&repository=home-assistant-liangxin&category=integration), download it and restart Home Assistant.
 2. Go to Settings → Devices & services → Add integration. Search for Liangxin and sign in with your mainland Chinese mobile number and Liangxin password. If prompted, complete verification in the official app first.
 3. Keep your existing entry when upgrading. A valid `liangxin_app.json` still takes precedence. To use the bundled profile, move the override out of the configuration directory and reload the integration. An unfilled template from 0.3.x uses the bundled profile automatically.
+
+Three-in-one panels expose separate AC, floor heating and ventilation devices. The original device ID stays with AC. Review device-targeted automations for heating and ventilation after upgrading.
+
+For curtains, use the open, stop and close buttons even if the physical position is unknown. The ventilation speed selector changes only the stored low/high setting. Choosing a nonzero speed on the fan entity also turns on ventilation.
 
 Home Assistant stores your credentials locally for session renewal. Protect your configuration and backups.

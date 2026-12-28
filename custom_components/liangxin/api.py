@@ -545,18 +545,29 @@ def _rows(payload, keys):
     raise LiangxinConnectionError("云端列表格式异常")
 
 
-def _validate_ack(result):
+def _validate_ack(result, expected_dev_id=None):
+    """Require an explicit acknowledgment, including nested device checks."""
     if result is True:
         return
-    if not isinstance(result, dict):
+    confirmed = False
+    pending = [(result, 0)]
+    while pending:
+        envelope, depth = pending.pop()
+        if not isinstance(envelope, dict) or depth >= 5:
+            raise LiangxinError("云端未确认指令")
+        _check_readback(envelope, expected_dev_id, True)
+        if any(
+            as_bool(envelope.get(key)) is False for key in ("success", "result", "data")
+        ):
+            raise LiangxinError("云端拒绝了请求")
+        confirmed |= (
+            as_bool(envelope.get("success")) is True or envelope.get("result") is True
+        )
+        for key in ("result", "data"):
+            if isinstance(child := envelope.get(key), dict):
+                pending.append((child, depth + 1))
+    if not confirmed:
         raise LiangxinError("云端未确认指令")
-    if as_bool(result.get("result")) is False:
-        raise LiangxinError("云端拒绝了请求")
-    if as_bool(result.get("success")) is True or result.get("result") is True:
-        return
-    if isinstance(result.get("result"), dict):
-        return _validate_ack(result["result"])
-    raise LiangxinError("云端未确认指令")
 
 
 class LiangxinClient:
@@ -703,4 +714,4 @@ class LiangxinClient:
             "1.0",
             {**self._address(dev_id), "dps": json.dumps(dps, separators=(",", ":"))},
         )
-        _validate_ack(result)
+        _validate_ack(result, dev_id)

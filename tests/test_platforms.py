@@ -11,7 +11,14 @@ from homeassistant.components.climate import HVACMode
 from homeassistant.exceptions import ConfigEntryAuthFailed, HomeAssistantError
 from homeassistant.helpers.update_coordinator import UpdateFailed
 
-from custom_components.liangxin import binary_sensor, climate, sensor, switch
+from custom_components.liangxin import (
+    binary_sensor,
+    climate,
+    fan,
+    select,
+    sensor,
+    switch,
+)
 from custom_components.liangxin.api import (
     LiangxinAuthError,
     LiangxinConnectionError,
@@ -334,3 +341,62 @@ def test_only_build_entities_when_schema_changes():
     ).schema["switch_3"]
     update()
     assert create.call_count == 2 and len(entities) == 2
+
+
+@pytest.mark.parametrize("prefix", ["heater", "heating"])
+def test_three_way_panel_routes_all_entities_by_circuit(prefix):
+    d = panel(prefix)
+    d.name = "客厅地暖 空调 新风"
+    c = coordinator(d)
+    assert all(e.device_info.name == d.name for e in climates(c))
+    extra = parse_device(
+        {
+            "devId": "dev",
+            "schema": [
+                dp(110, "aircond_sleep", "bool"),
+                dp(115, "heater_frost", "bool"),
+                dp(131, "ventila_switch", "bool"),
+                dp(134, "ventila_fan_speed", "enum", range=["low", "high"]),
+                dp(142, "ventila_fault", "value", "ro"),
+            ],
+        }
+    )
+    d.schema.update(extra.schema)
+    d.dps.update({"110": False, "115": False, "131": True, "134": "high", "142": 0})
+    ac, heat = climates(c)
+    (vent,) = fan.build(c, d)
+    (speed,) = select.build(c, d)
+    channels = {
+        e.unique_id: e
+        for platform in (sensor, switch, binary_sensor)
+        for e in platform.build(c, d)
+    }
+    for identifier, name, entities in [
+        ("dev", "客厅空调", [ac, channels["dev_110"], channels["dev_online"]]),
+        ("dev:heater", "客厅地暖", [heat, channels["dev_115"], channels["dev_119"]]),
+        (
+            "dev:ventila",
+            "客厅新风",
+            [
+                vent,
+                speed,
+                channels["dev_131"],
+                channels["dev_134"],
+                channels["dev_142"],
+            ],
+        ),
+    ]:
+        for entity in entities:
+            assert entity.device_info.identifiers == {("liangxin", identifier)}
+            assert entity.device_info.name == name
+    assert channels["dev_134"].name == "风速反馈"
+    assert channels["dev_119"].name == "阀门状态"
+    d.dp_names["131"] = "自定义"
+    assert channels["dev_131"].name == "自定义"
+    assert ac.name is heat.name is vent.name is None
+    assert heat.unique_id == "dev_climate_" + prefix
+    assert ac.unique_id == "dev_climate_aircond"
+    for entity, key in ((heat, "111"), (ac, "101"), (vent, "131")):
+        asyncio.run(entity.async_turn_off())
+        c.send.assert_awaited_with("dev", {key: False})
+    assert c.send.await_count == 3

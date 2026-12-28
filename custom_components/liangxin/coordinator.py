@@ -2,6 +2,7 @@
 
 import asyncio
 import logging
+from collections import defaultdict
 from dataclasses import replace
 from datetime import timedelta
 
@@ -15,6 +16,7 @@ from .api import (
     LiangxinError,
 )
 from .const import CONF_INTERVAL, DOMAIN, UPDATE_INTERVAL_SECONDS
+from .controls import is_curtain
 
 
 class LiangxinCoordinator(DataUpdateCoordinator[dict[str, LiangxinDevice]]):
@@ -32,6 +34,7 @@ class LiangxinCoordinator(DataUpdateCoordinator[dict[str, LiangxinDevice]]):
         )
         self.client = client
         self._commands = asyncio.Lock()
+        self._curtain_locks = defaultdict(asyncio.Lock)
 
     async def _async_update_data(self):
         try:
@@ -65,7 +68,14 @@ class LiangxinCoordinator(DataUpdateCoordinator[dict[str, LiangxinDevice]]):
             raise UpdateFailed(str(exc)) from exc
 
     async def send(self, dev_id, dps):
-        async with self._commands:
+        # A stop command must not wait for a thermostat's multi-second readback.
+        # Serialize only the cloud submission for each curtain channel.
+        before = (self.data or {}).get(dev_id)
+        channel = next(iter(dps)) if len(dps) == 1 else None
+        original = before.schema_by_id().get(channel) if before and channel else None
+        curtain = original and is_curtain(before, original)
+        lock = self._curtain_locks[dev_id, channel] if curtain else self._commands
+        async with lock:
             device = (self.data or {}).get(dev_id)
             if (
                 not self.last_update_success
@@ -76,8 +86,21 @@ class LiangxinCoordinator(DataUpdateCoordinator[dict[str, LiangxinDevice]]):
                 raise HomeAssistantError("设备离线或状态不可用")
             if not device.can_write(dps):
                 raise HomeAssistantError("未读到有效状态、功能只读或指令超出设备范围")
+            if curtain:
+                current = device.schema_by_id().get(channel)
+                if not is_curtain(device, current) or current.code != original.code:
+                    raise HomeAssistantError("窗帘通道已变化，请刷新后重试")
             try:
                 await self.client.publish_dps(dev_id, dps)
+                if curtain:
+                    # A motor can report stop before the first read. Acknowledgment
+                    # confirms receipt only. Refresh the reported command separately.
+                    self.config_entry.async_create_task(
+                        self.hass,
+                        self.async_request_refresh(),
+                        "liangxin curtain refresh",
+                    )
+                    return
                 await self._confirm(dev_id, dps)
             except LiangxinAuthError as exc:
                 if self.config_entry:

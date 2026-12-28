@@ -11,7 +11,15 @@ from .const import CONF_PASSWORD, CONF_PHONE, DOMAIN, PROFILE_FILE
 from .coordinator import LiangxinCoordinator
 from .profile import ProfileError, load_profile
 
-PLATFORMS = [Platform.CLIMATE, Platform.SWITCH, Platform.SENSOR, Platform.BINARY_SENSOR]
+PLATFORMS = [
+    Platform.CLIMATE,
+    Platform.SWITCH,
+    Platform.SENSOR,
+    Platform.BINARY_SENSOR,
+    Platform.COVER,
+    Platform.FAN,
+    Platform.SELECT,
+]
 
 
 async def async_load_profile(hass):
