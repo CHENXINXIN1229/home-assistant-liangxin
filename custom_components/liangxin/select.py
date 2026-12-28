@@ -3,7 +3,7 @@
 from homeassistant.components.select import SelectEntity
 from homeassistant.exceptions import HomeAssistantError
 
-from .controls import SPEEDS, VENT_SPEED, has_ventilation, is_three_way_panel
+from .controls import SPEEDS, VENT_SPEED, has_ventilation, is_split_panel
 from .entity import LiangxinEntity, register
 
 PARALLEL_UPDATES = 0
@@ -26,7 +26,7 @@ class LiangxinVentilationSpeed(LiangxinEntity, SelectEntity):
     def __init__(self, coordinator, dev_id):
         super().__init__(coordinator, dev_id)
         self._attr_unique_id = f"{dev_id}_ventilation_speed"
-        if is_three_way_panel(self.device):
+        if is_split_panel(self.device):
             self._attr_translation_key = "speed"
 
     @property

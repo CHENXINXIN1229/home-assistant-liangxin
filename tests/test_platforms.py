@@ -344,11 +344,113 @@ def test_only_build_entities_when_schema_changes():
 
 
 @pytest.mark.parametrize("prefix", ["heater", "heating"])
+@pytest.mark.parametrize(
+    "label", ["书房空调地暖", "书房二合一温控器", "空调与地暖（书房）"]
+)
+def test_dual_panel_devices_have_distinct_controls_and_diagnostics(prefix, label):
+    d = panel(prefix)
+    d.name = label
+    extra = parse_device(
+        {
+            "devId": "dev",
+            "schema": [
+                dp(109, "aircond_fault", "bitmap", "ro"),
+                dp(110, "aircond_sleep", "bool"),
+                dp(120, prefix + "_fault", "bitmap", "ro"),
+            ],
+        }
+    )
+    d.schema.update(extra.schema)
+    d.dps.update({"109": 0, "110": False, "120": 0})
+    c = coordinator(d)
+    ac, heat = climates(c)
+    channels = {
+        e.unique_id: e
+        for platform in (sensor, switch, binary_sensor)
+        for e in platform.build(c, d)
+    }
+    assert ac.name is heat.name is None
+    assert ac.unique_id == "dev_climate_aircond"
+    assert heat.unique_id == "dev_climate_" + prefix
+    for entity in (
+        ac,
+        channels["dev_109"],
+        channels["dev_110"],
+        channels["dev_online"],
+    ):
+        assert entity.device_info.name == "书房空调"
+        assert entity.device_info.identifiers == {("liangxin", "dev")}
+    for entity in (heat, channels["dev_119"], channels["dev_120"]):
+        assert entity.device_info.name == "书房地暖"
+        assert entity.device_info.identifiers == {("liangxin", "dev:heater")}
+    assert not list(fan.build(c, d)) and not list(select.build(c, d))
+    asyncio.run(ac.async_set_temperature(temperature=26))
+    c.send.assert_awaited_with("dev", {"102": 26})
+    asyncio.run(heat.async_set_temperature(temperature=22))
+    c.send.assert_awaited_with("dev", {"117": 22})
+    d.dps.pop("111")
+    assert ac.available and not heat.available
+    d.online = False
+    assert heat.device_info.identifiers == {("liangxin", "dev:heater")}
+    assert not heat.available and not ac.available
+
+
+@pytest.mark.parametrize("power", ["switch_1", "power", "on_off"])
+def test_split_uses_the_same_supported_power_codes_as_climate(power):
+    d = panel()
+    key = "heating_" + power
+    definition = d.schema.pop("heating_switch")
+    definition.code = key
+    d.schema[key] = definition
+    ac, heat = climates(coordinator(d))
+    assert heat.device_info.identifiers != ac.device_info.identifiers
+    assert heat.c.power == key
+
+
+@pytest.mark.parametrize("missing", ["heating_temp_set", "aircond_switch"])
+def test_single_writable_circuit_keeps_device_and_entity_names(missing):
+    d = panel()
+    d.name = "温控面板"
+    d.schema[missing].mode = "ro"
+    (entity,) = climates(coordinator(d))
+    assert entity.name == entity.c.name
+    assert entity.device_info.name == d.name
+    assert entity.device_info.identifiers == {("liangxin", "dev")}
+
+
+@pytest.mark.parametrize("prefix", ["heater", "heating"])
+def test_heating_and_ventilation_without_ac_keep_the_heating_device(prefix):
+    d = panel(prefix)
+    d.name = "书房地暖新风"
+    d.schema = {k: v for k, v in d.schema.items() if not k.startswith("aircond_")}
+    d.schema.update(
+        parse_device(
+            {
+                "devId": "dev",
+                "schema": [
+                    dp(131, "ventila_switch", "bool"),
+                    dp(134, "ventila_fan_speed", "enum", range=["low", "high"]),
+                ],
+            }
+        ).schema
+    )
+    c = coordinator(d)
+    (heat,) = climates(c)
+    (vent,) = fan.build(c, d)
+    (speed,) = select.build(c, d)
+    assert heat.device_info.identifiers == {("liangxin", "dev")}
+    assert heat.device_info.name == "书房地暖"
+    for entity in (vent, speed):
+        assert entity.device_info.identifiers == {("liangxin", "dev:ventila")}
+        assert entity.device_info.name == "书房新风"
+
+
+@pytest.mark.parametrize("prefix", ["heater", "heating"])
 def test_three_way_panel_routes_all_entities_by_circuit(prefix):
     d = panel(prefix)
     d.name = "客厅地暖 空调 新风"
     c = coordinator(d)
-    assert all(e.device_info.name == d.name for e in climates(c))
+    original = [e.device_info.identifiers for e in climates(c)]
     extra = parse_device(
         {
             "devId": "dev",
@@ -364,6 +466,7 @@ def test_three_way_panel_routes_all_entities_by_circuit(prefix):
     d.schema.update(extra.schema)
     d.dps.update({"110": False, "115": False, "131": True, "134": "high", "142": 0})
     ac, heat = climates(c)
+    assert original == [ac.device_info.identifiers, heat.device_info.identifiers]
     (vent,) = fan.build(c, d)
     (speed,) = select.build(c, d)
     channels = {

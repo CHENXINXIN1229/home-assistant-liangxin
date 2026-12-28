@@ -13,7 +13,7 @@ from .controls import (
     VENT_POWER,
     VENT_SPEED,
     has_ventilation,
-    is_three_way_panel,
+    is_split_panel,
 )
 from .entity import LiangxinEntity, register
 
@@ -42,7 +42,7 @@ class LiangxinVentilation(LiangxinEntity, FanEntity):
     def __init__(self, coordinator, dev_id):
         super().__init__(coordinator, dev_id)
         self._attr_unique_id = f"{dev_id}_ventilation"
-        if is_three_way_panel(self.device):
+        if is_split_panel(self.device):
             self._attr_name = None
 
     @property

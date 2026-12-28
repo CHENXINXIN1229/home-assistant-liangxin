@@ -1,7 +1,6 @@
 """One thermostat per independently controllable circuit."""
 
 import math
-from dataclasses import dataclass
 
 from homeassistant.components.climate import ClimateEntity, HVACMode
 from homeassistant.components.climate import ClimateEntityFeature as Feature
@@ -9,7 +8,7 @@ from homeassistant.const import ATTR_TEMPERATURE, UnitOfTemperature
 from homeassistant.exceptions import HomeAssistantError
 
 from .api import as_bool, scale_value, unscale_value
-from .controls import is_three_way_panel
+from .controls import circuits, is_split_panel
 from .entity import LiangxinEntity, register
 
 MODES = {
@@ -27,44 +26,6 @@ MODES = {
     "wind": HVACMode.FAN_ONLY,
     "off": HVACMode.OFF,
 }
-
-
-@dataclass(frozen=True)
-class Circuit:
-    key: str
-    name: str | None
-    target: str
-    current: str | None
-    power: str | None
-    mode: str | None
-    fan: str | None
-
-
-def circuits(device):
-    defs = device.schema
-
-    def find(t, *codes):
-        return next((c for c in codes if c in defs and defs[c].type == t), None)
-
-    for key, name in (
-        ("aircond", "空调"),
-        ("heater", "地暖"),
-        ("heating", "地暖"),
-        ("", ""),
-    ):
-        pre = key + "_" if key else ""
-        target = find("value", pre + "temp_set")
-        if not target or not defs[target].writable:
-            continue
-        current = find("value", pre + "temp_current", "temp_current")
-        power = find(
-            "bool", pre + "switch", pre + "switch_1", pre + "power", pre + "on_off"
-        )
-        mode = find("enum", pre + "mode", pre + "work_mode", pre + "hvac_mode")
-        fan = find("enum", pre + "speed", pre + "fan_speed", pre + "level")
-        if not power or not defs[power].writable:
-            continue
-        yield Circuit(key, name or None, target, current, power, mode, fan)
 
 
 def consumed(device):
@@ -93,7 +54,9 @@ class LiangxinClimate(LiangxinEntity, ClimateEntity):
         suffix = "_" + circuit.key if circuit.key else ""
         self._attr_unique_id = f"{dev_id}_climate{suffix}"
         self._part_code = circuit.key
-        self._attr_name = None if is_three_way_panel(self.device) else circuit.name
+        self._attr_name = (
+            None if circuit.key and is_split_panel(self.device) else circuit.name
+        )
 
     def _dp(self, code):
         return self.device.schema.get(code) if self.device and code else None

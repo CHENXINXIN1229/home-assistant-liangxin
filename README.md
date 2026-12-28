@@ -70,9 +70,13 @@
 - 只读布尔值作为二进制传感器。只提供明确支持的开关，不暴露设备复位、滤芯复位、电机方向和含义不明的面板总开关。未识别产品只显示可确认的状态。
 - 云端拒绝或写入没有得到确认时会提示错误。常规设置会回读设备状态。设备返回较慢时先重读再刷新。请先检查设备状态，避免重复操作。部分配置值默认禁用，可在实体管理中启用。暂不提供场景触发。
 
-### 三合一面板（v0.5.0 起）
+### 每个房间的空调、地暖和新风分别控制
 
-空调、地暖和新风会分别出现在设备列表里。例如，客厅三合一面板会分为「客厅空调」「客厅地暖」「客厅新风」。名字取自 App，Home Assistant 中自定义过的设备名仍优先显示。单功能和双功能面板沿用原分组。
+从 v0.5.1 起，双功能温控面板也会按功能拆分。在「设置 → 设备与服务 → 良信互联 → 设备」里，每个功能都有独立的设备页，可以分别加入仪表盘、指定区域或作为自动化目标。
+
+- 卧室的空调和地暖共用一块面板时，会显示「卧室空调」和「卧室地暖」。调节其中一个的温度或开关时，只向对应功能发送指令。
+- 客厅三合一面板继续显示「客厅空调」「客厅地暖」「客厅新风」。单功能温控器保留原设备。
+- 名字取自 App，Home Assistant 自定义名称优先。若两套温控共用一个室温探头，当前室温读数可能相同，设定温度仍可独立调整。
 
 | 设备 | 可用功能（按型号显示） |
 | --- | --- |
@@ -80,7 +84,7 @@
 | 地暖 | 开关、温度、防冻、阀门状态和地暖故障。 |
 | 新风 | 开关、低风速、高风速和新风故障。 |
 
-升级保留实体的唯一标识。**用原面板作为目标的设备级自动化请重新核对。** 原设备编号保留给空调，操作地暖或新风时请改选对应设备。新设备首次创建时会尝试沿用面板所在区域。
+**升级后请核对按设备执行的自动化。** 更新集成并完整重启 Home Assistant，保留原账号。含空调的面板把原设备 ID 留给空调，原先按整块面板操作地暖或新风的自动化需要改选对应设备。如需同时控制两者，请明确选中两个设备。按实体 ID 控制的自动化通常无需改动。新设备首次创建时会尝试沿用面板所在区域。
 
 ### 窗帘与新风（v0.5.0 起）
 
@@ -143,7 +147,7 @@ This unofficial cloud integration supports Liangxin (Nader) air conditioning, fl
 2. Go to Settings → Devices & services → Add integration. Search for Liangxin and sign in with your mainland Chinese mobile number and Liangxin password. If prompted, complete verification in the official app first.
 3. Keep your existing entry when upgrading. A valid `liangxin_app.json` still takes precedence. To use the bundled profile, move the override out of the configuration directory and reload the integration. An unfilled template from 0.3.x uses the bundled profile automatically.
 
-Three-in-one panels expose separate AC, floor heating and ventilation devices. The original device ID stays with AC. Review device-targeted automations for heating and ventilation after upgrading.
+From v0.5.1, dual and triple HVAC panels expose separate devices for each supported function. For example, one bedroom panel can provide independent AC and floor heating devices. The original device ID stays with AC when present. After restarting Home Assistant, check device-targeted automations for heating and ventilation. Existing entity IDs are preserved.
 
 For curtains, use the open, stop and close buttons even if the physical position is unknown. The ventilation speed selector changes only the stored low/high setting. Choosing a nonzero speed on the fan entity also turns on ventilation.
 

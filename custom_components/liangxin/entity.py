@@ -8,7 +8,7 @@ from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from .const import DOMAIN
-from .controls import is_three_way_panel, panel_part
+from .controls import is_split_panel, panel_part
 from .coordinator import LiangxinCoordinator
 
 PANEL_LABELS = {
@@ -129,7 +129,7 @@ class DpEntity(LiangxinEntity):
     def name(self):
         device = self.device
         name = device.dp_names.get(self._dp_id) if device else None
-        if not name and device and is_three_way_panel(device):
+        if not name and device and is_split_panel(device):
             name = PANEL_LABELS.get(self._code)
         if not name:
             name = (
